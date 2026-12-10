@@ -29,15 +29,15 @@ const server = createServer((req, res) => {
     return sendJson(res, 200, { videos });
   }
 
-  if (req.method === 'GET' && path.startsWith("/api/videos/")) {
-    const parts = path.split('/');
+  if (req.method === "GET" && path.startsWith("/api/videos/")) {
+    const parts = path.split("/");
     const videoId = parts[3];
     const video = videos.find((i) => i.id === videoId);
-    if(!video){
-        return sendJson(res, 404, {error: 'video not found'})
+    if (!video || parts.length > 4) {
+      return sendJson(res, 404, { error: "video not found" });
     }
 
-    return sendJson(res, 200, {video})
+    return sendJson(res, 200, { video });
   }
 
   return sendJson(res, 404, { error: "route not found" });
