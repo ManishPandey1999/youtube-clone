@@ -35,11 +35,18 @@ export async function create({ title, description }) {
   return video;
 }
 
-export async function remove(id){
-    const videoIndex = videos.findIndex((v) => v.id === id);
-    if(videoIndex !== -1){
-        videos.splice(videoIndex, 1)
-        return true;
-    }
-    return false;
+export async function remove(id) {
+  const videoIndex = videos.findIndex((v) => v.id === id);
+  if (videoIndex !== -1) {
+    videos.splice(videoIndex, 1);
+    return true;
+  }
+  return false;
+}
+
+export async function update(id, changes) {
+  const video = videos.find((i) => i.id === id);
+  if (!video) return undefined;
+  Object.assign(video, changes);
+  return video;
 }

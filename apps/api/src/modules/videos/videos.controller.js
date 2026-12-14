@@ -1,5 +1,5 @@
 import * as videosRepository from "./videos.repository.js";
-import { validateVideo } from "./videos.validation.js";
+import { validateVideo, validateVideoUpdate } from "./videos.validation.js";
 import { HttpError } from "../../utils/http-error.js";
 
 export async function listVideos(req, res) {
@@ -27,4 +27,13 @@ export async function deleteVideo(req, res) {
     throw new HttpError(404, "video not found");
   }
   res.status(204).end();
+}
+
+export async function updateVideo(req, res) {
+  const changes = validateVideoUpdate(req.body);
+  const video = await videosRepository.update(req.params.id, changes);
+  if (!video) {
+    throw new HttpError(404, "video not found");
+  }
+  res.json({ video });
 }
