@@ -1,19 +1,15 @@
-import { listVideos, getVideo, createVideo, deleteVideo } from "./videos.controller.js";
+import { Router } from "express";
+import { requireJson } from "../../middleware/require-json.js";
+import {
+  listVideos,
+  getVideo,
+  createVideo,
+  deleteVideo,
+} from "./videos.controller.js";
 
-export function matchVideoRoute(method, path){
-    if(path === "/api/videos"){
-        if(method === "GET") return listVideos;
-        if(method === "POST") return createVideo;
-    }
+export const videosRoute = Router();
 
-    const match = path.match(/^\/api\/videos\/([^/]+)$/);
-    if(match && method === "GET"){
-        return(req, res) => getVideo(req, res, match[1]);
-    }
-
-    if(match && method === "DELETE") {
-        return (req, res) => deleteVideo(req, res, match[1]);
-    }
-
-    return null;
-}
+videosRoute.get("/", listVideos);
+videosRoute.post("/", requireJson, createVideo);
+videosRoute.get("/:id", getVideo);
+videosRoute.delete("/:id", deleteVideo);

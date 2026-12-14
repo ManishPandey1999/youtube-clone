@@ -1,26 +1,25 @@
-import { matchVideoRoute } from "./modules/videos/videos.routes.js";
-import { HttpError } from "./utils/http-error.js";
-import { sendJson } from "./utils/send-json.js";
+import express from "express";
+import { MAX_BODY_BYTES } from "./config.js";
+import { videosRoute } from "./modules/videos/videos.routes.js";
+import { notFound, errorHandler } from "./middleware/error-handler.js";
 
-export async function app(req, res) {
-  const path = req.url.split("?")[0];
-  console.log(req.method, path);
+export const app = express();
 
-  try {
-    if (req.method === "GET" && path === "/health") {
-      return sendJson(res, 200, { status: "ok", uptime: process.uptime() });
-    }
+app.disable("x-powered-by");
 
-    const handler = matchVideoRoute(req.method, path);
-    if (!handler) {
-      throw new HttpError(404, "route not found");
-    }
-    return await handler(req, res);
-  } catch (err) {
-    if (err instanceof HttpError) {
-      return sendJson(res, err.status, { error: err.message });
-    }
-    console.error(err);
-    sendJson(res, 500, { error: "internal server error" });
-  }
-}
+app.use((req, res, next) => {
+  console.log(req.method, req.path);
+
+  res.set("X-Content-Type-Options", "nosniff");
+  next();
+});
+
+app.use(express.json({ limit: MAX_BODY_BYTES }));
+
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", uptime: process.uptime() });
+});
+
+app.use("/api/videos", videosRoute);
+app.use(notFound);
+app.use(errorHandler);
