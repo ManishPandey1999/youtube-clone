@@ -1,7 +1,8 @@
 import express from "express";
-import { MAX_BODY_BYTES } from "./config.js";
 import { videosRoute } from "./modules/videos/videos.routes.js";
 import { notFound, errorHandler } from "./middleware/error-handler.js";
+import cors from "cors";
+import { MAX_BODY_BYTES, CORS_ORIGINS } from "./config.js";
 
 export const app = express();
 
@@ -14,6 +15,7 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(cors({ origin: CORS_ORIGINS }));
 app.use(express.json({ limit: MAX_BODY_BYTES }));
 
 app.get("/health", (req, res) => {
