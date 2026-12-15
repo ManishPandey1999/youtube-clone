@@ -37,3 +37,11 @@ export async function updateVideo(req, res) {
   }
   res.json({ video });
 }
+
+export async function updateView(req, res) {
+  const video = await videosRepository.incrementViews(req.params.id);
+  if (!video) {
+    throw new HttpError(404, "video not found");
+  }
+  res.json({ video });
+}
