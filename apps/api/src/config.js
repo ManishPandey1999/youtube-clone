@@ -2,7 +2,7 @@ function readPort(value) {
   const port = Number(value || 4000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error(
-      `Port is wrong: "${value}". Port must be between 1 to 65535`,
+      `Invalid PORT "${value}". It must be a whole number between 1 and 65535`,
     );
   }
   return port;
@@ -12,7 +12,7 @@ function readPositiveInt(value) {
   const intValue = Number(value ?? 10);
   if (!Number.isInteger(intValue) || intValue < 1) {
     throw new Error(
-      `MAX_BODY_KB is wrong: "${value}". Must be positive integer`,
+      `Invalid MAX_BODY_KB "${value}". It must be a positive whole number`,
     );
   }
   return intValue;
@@ -37,7 +37,7 @@ export const MAX_BODY_BYTES = readPositiveInt(process.env.MAX_BODY_KB) * 1024;
 function readMongoUri(value) {
     const uri = value ?? "mongodb://127.0.0.1:27017/youtube_clone";
     if(!uri.startsWith("mongodb://") && !uri.startsWith("mongodb+srv://")) {
-        throw new Error(`MONGODB_URI is wrong. This start with "mongodb://"`)
+        throw new Error(`Invalid MONGODB_URI. It must start with "mongodb://" or "mongodb+srv://"`)
     }
     return uri
 }

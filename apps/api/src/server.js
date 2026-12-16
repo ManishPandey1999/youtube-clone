@@ -5,7 +5,7 @@ import { connectDb, disconnectDb } from "./db/connect.js";
 try {
   await connectDb();
 } catch (error) {
-  console.error("mongos connection failed", error.message);
+  console.error("mongoDB connection failed", error.message);
   process.exit(1);
 }
 
@@ -15,7 +15,7 @@ const server = app.listen(PORT, HOST, (error) => {
 });
 
 function shutDown(signal) {
-  console.log(`got ${signal}, server is closing...`)
+  console.log(`Received ${signal}. Shutting down...`)
   server.close(async () => {
     await disconnectDb();
     process.exit(0);

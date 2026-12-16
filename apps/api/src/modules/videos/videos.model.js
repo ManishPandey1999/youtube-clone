@@ -34,4 +34,7 @@ const videoSchema = new mongoose.Schema(
   },
 );
 
+videoSchema.index({ createdAt: -1 });
+videoSchema.index({ views: -1 });
+
 export const Video = mongoose.model("Video", videoSchema);

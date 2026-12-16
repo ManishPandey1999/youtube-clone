@@ -1,12 +1,42 @@
 import mongoose from "mongoose";
 import { Video } from "./videos.model.js";
+import { escapeRegex } from "../../utils/escape-regex.js";
+
+const SORTS = {
+  newest: { createdAt: -1, _id: -1 },
+  oldest: { createdAt: 1, _id: 1 },
+  views: { views: -1, _id: -1 },
+  title: { title: 1, _id: 1 },
+};
 
 function isValidId(id) {
   return mongoose.isObjectIdOrHexString(id);
 }
 
-export async function findAll() {
-  return Video.find().sort({ createdAt: -1 });
+// export async function findAll() {
+//   return Video.find().sort({ createdAt: -1 });
+// }
+
+export function buildListQuery({ page, limit, sort, q, minViews }) {
+  // const filter = q ? { title: { $regex: escapeRegex(q), $options: "i" } } : {};
+  const filter = {};
+  if (q) filter.title = { $regex: escapeRegex(q), $options: "i" };
+  if(minViews > 0) filter.views = { $gte: minViews };
+  const query = Video.find(filter)
+    .sort(SORTS[sort])
+    .skip((page - 1) * limit)
+    .limit(limit);
+  return { filter, query };
+}
+
+export async function findPage(options) {
+  const { filter, query } = buildListQuery(options);
+  const [ items, total ] = await Promise.all([
+    query,
+    Video.countDocuments(filter),
+  ]);
+
+  return { items, total };
 }
 
 export async function findById(id) {
