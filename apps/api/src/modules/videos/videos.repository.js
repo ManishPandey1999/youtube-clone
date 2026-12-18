@@ -13,12 +13,7 @@ function isValidId(id) {
   return mongoose.isObjectIdOrHexString(id);
 }
 
-// export async function findAll() {
-//   return Video.find().sort({ createdAt: -1 });
-// }
-
 export function buildListQuery({ page, limit, sort, q, minViews }) {
-  // const filter = q ? { title: { $regex: escapeRegex(q), $options: "i" } } : {};
   const filter = {};
   if (q) filter.title = { $regex: escapeRegex(q), $options: "i" };
   if(minViews > 0) filter.views = { $gte: minViews };
